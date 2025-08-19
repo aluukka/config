@@ -2,4 +2,9 @@
 --  I promise not to create any merge conflicts in this directory :)
 --
 -- See the kickstart.nvim README for more information
-return {}
+return {
+	-- require("custom.plugins.sf"),
+	require("custom.plugins.lazygit"),
+
+	-- vim.keymap.set("n", "<leader>ff", require("custom.plugins.sf").deploy(), { desc = "deploy" }),
+}
