@@ -1,0 +1,45 @@
+return {
+  {
+    "williamboman/mason.nvim",
+    config = function()
+      require("mason").setup()
+    end
+  },
+  {
+    "williamboman/mason-lspconfig.nvim",
+    config = function()
+      require("mason-lspconfig").setup({
+        ensure_installed = {
+          "lua_ls",
+          "apex_ls"
+        }
+      })
+    end
+  },
+  {
+	  vim.filetype.add({
+		  pattern = {
+			  ['.*/*.cls'] = 'apex',
+		  },
+	  })
+  },
+  {
+
+	  vim.lsp.config('apex_ls', {
+		  apex_jar_path = vim.fn.stdpath('data') .. '/mason/share/apex-language-server/apex-jorje-lsp.jar',
+		  filetypes = {'apex','apexclass'}
+	  })
+
+  -- vim.lsp.enable('apex_ls')
+
+  }
+  -- {
+  --   "neovim/nvim-lspconfig",
+  --   config = function ()
+  --     local lspconfig = require('lspconfig')
+  --
+  --     vim.lsp.config['lua_ls']
+  --     vim.lua.lspconfig.apex_ls.setup ({})
+  --   end
+  -- }
+}

@@ -47,7 +47,8 @@ function M.setup(opts)
 end
 
 function M.deploy()
-	local cmd = "sf deploy metadata -d " .. vim.fn.expand("%")
+	-- local cmd = "sf project deploy start -d " .. vim.fn.expand("%")
+	local cmd = "fd " .. vim.fn.expand("%")
 	require("toggleterm").exec(cmd)
 end
 

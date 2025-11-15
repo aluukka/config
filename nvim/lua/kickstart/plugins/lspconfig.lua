@@ -199,17 +199,21 @@ return {
 						},
 					},
 				},
-				apex_ls = {
-					filetypes = { "apex" },
-					cmd = {
-						"java",
-						"-jar",
-						"/Users/akuluukka/.config/nvim/apex-jorje-lsp.jar",
-						"apex-language-server",
-					},
-					apex_enable_semantic_errors = true, -- Whether to allow Apex Language Server to surface semantic errors
-					apex_enable_completion_statistics = true, -- Whether to allow Apex Language Server to collect telemetry on code completion usage
-				},
+        -- apex_ls = {
+        --   apex_jar_path = '/Users/akuluukka/.config/nvim/apex-jorje-lsp.jar'
+        -- }
+        -- [[
+			-- 	apex_ls = {
+			-- 		filetypes = { "apex" },
+			-- 		cmd = {
+			-- 			"java",
+			-- 			"-jar",
+			-- 			"/Users/akuluukka/.config/nvim/apex-jorje-lsp.jar",
+			-- 			"apex-language-server",
+			-- 		},
+			-- 		apex_enable_semantic_errors = true, -- Whether to allow Apex Language Server to surface semantic errors
+			-- 		apex_enable_completion_statistics = true, -- Whether to allow Apex Language Server to collect telemetry on code completion usage
+			-- 	},
 			}
 
 			-- Ensure the servers and tools above are installed
@@ -240,7 +244,14 @@ return {
 					end,
 				},
 			})
+
+      vim.lsp.config('apex_ls', {
+        apex_jar_path = vim.fn.stdpath('data') .. '/mason/share/apex-language-server/apex-jorje-lsp.jar',
+      })
+
+      vim.lsp.enable('apex_ls')
 		end,
+
 	},
 }
 -- vim: ts=2 sts=2 sw=2 et
