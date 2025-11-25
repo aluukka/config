@@ -34,6 +34,7 @@ vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 vim.keymap.set("n", "<C-t>", "<cmd> ToggleTerm<cr>", { desc = "ToggleTerm" })
 vim.keymap.set("t", "<C-t>", "<cmd> ToggleTerm<cr>", { desc = "ToggleTerm" })
 vim.keymap.set("n", "<leader>lg", "<cmd> LazyGit<cr>", { desc = "Toggle Lazygit" })
+vim.keymap.set("n", "<leader>e", "<cmd> Pick files<cr>", { desc = "Pick files" })
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
 
