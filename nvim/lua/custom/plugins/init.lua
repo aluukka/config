@@ -5,6 +5,7 @@
 return {
 	-- require("custom.plugins.sf"),
 	require("custom.plugins.lazygit"),
+	require("custom.plugins.notes"),
 
 	-- vim.keymap.set("n", "<leader>ff", require("custom.plugins.sf").deploy(), { desc = "deploy" }),
 }

@@ -1,117 +1,107 @@
-local ts_utils = require("nvim-treesitter.ts_utils")
-local parsers = require("nvim-treesitter.parsers")
-
 local M = {}
-local def_opts = {
+
+local defaults = {
 	auto_deploy = false,
 }
 
-function M.setup(opts)
-	local local_opts = {}
-	if opts ~= nil then
-		for k, v in pairs(opts) do
-			local_opts[k] = v
-		end
+local opts = {}
+
+--- Run a shell command via toggleterm
+local function exec(cmd)
+	local ok, term = pcall(require, "toggleterm")
+	if ok then
+		term.exec(cmd)
 	else
-		for k, v in pairs(def_opts) do
-			local_opts[k] = v
-		end
+		vim.notify("toggleterm not found", vim.log.levels.ERROR)
 	end
-	-- SF CLI commands
-	local user_cmd = vim.api.nvim_create_user_command
-	-- user_cmd("SFRun", M.run_file, {})
-	user_cmd("SFTest", M.run_tests, {})
-	user_cmd("SFTestOne", M.run_this_test, {})
-	user_cmd("SFDeploy", M.deploy, {})
-	user_cmd("SFRetrieve", M.retrieve, {})
-	user_cmd("SFRun", M.run, {})
-	-- user_cmd("SFDeployTest", M.deploy_and_test, {})
-	if local_opts.auto_deploy == true then
-		local sfgroup = vim.api.nvim_create_augroup("sf", { clear = true })
-		vim.api.nvim_create_autocmd("FileType", {
-			pattern = "apex",
-			callback = function()
-				vim.bo.commentstring = "// %s"
-			end,
-		})
+end
+
+function M.setup(user_opts)
+	opts = vim.tbl_deep_extend("force", defaults, user_opts or {})
+
+	local cmd = vim.api.nvim_create_user_command
+	cmd("SFDeploy", M.deploy, {})
+	cmd("SFRetrieve", M.retrieve, {})
+	cmd("SFRun", M.run, {})
+	cmd("SFTest", M.run_tests, {})
+	cmd("SFTestOne", M.run_this_test, {})
+	cmd("SFLog", M.open_log, {})
+
+	local group = vim.api.nvim_create_augroup("sf", { clear = true })
+
+	-- Always set commentstring for apex files
+	vim.api.nvim_create_autocmd("FileType", {
+		pattern = "apex",
+		callback = function()
+			vim.bo.commentstring = "// %s"
+		end,
+		group = group,
+	})
+
+	if opts.auto_deploy then
 		vim.api.nvim_create_autocmd("BufWritePost", {
 			pattern = { "*.cls" },
-			callback = function()
-				if local_opts.auto_deploy == true then
-					M.deploy()
-				end
-			end,
-			group = sfgroup,
+			callback = M.deploy,
+			group = group,
 		})
 	end
 end
 
 function M.deploy()
-	-- local cmd = "sf project deploy start -d " .. vim.fn.expand("%")
-	local cmd = "fd " .. vim.fn.expand("%")
-	require("toggleterm").exec(cmd)
+	exec("sf project deploy start -d " .. vim.fn.expand("%"))
 end
 
 function M.retrieve()
-	local cmd = "sf retrieve metadata -d " .. vim.fn.expand("%")
-	require("toggleterm").exec(cmd)
-end
-
-function M.run_anonymous()
-	print("sf.run_anonymous")
+	exec("sf project retrieve start -d " .. vim.fn.expand("%"))
 end
 
 function M.run()
-	local cmd = "sf apex run --file " .. vim.fn.expand("%")
-	require("toggleterm").exec(cmd)
+	exec("sf apex run --file " .. vim.fn.expand("%"))
+end
+
+function M.open_log()
+	local tmp = vim.fn.tempname() .. ".log"
+	vim.fn.system("sf apex log get --number 1 > " .. tmp .. " 2>&1")
+	vim.cmd("edit " .. tmp)
 end
 
 function M.run_tests()
-	local cmd = "sf apex run test --class-names " .. vim.fn.expand("%:t:r") .. " -c -w 5"
-	require("toggleterm").exec(cmd)
+	exec("sf apex run test --class-names " .. vim.fn.expand("%:t:r") .. " -c -w 5")
 end
 
 function M.run_this_test()
-	-- Get the current node
-	local current_node = ts_utils.get_node_at_cursor()
-
-	-- Get the node's type
-	while current_node and current_node:type() ~= "method_declaration" do
-		current_node = current_node:parent()
+	local node = vim.treesitter.get_node()
+	if not node then
+		vim.notify("No treesitter node at cursor", vim.log.levels.WARN)
+		return
 	end
-	-- local test_name = vim.cm
-	local test_class_name = [[
-	    (method_declaration 
-	      (modifiers
-		(annotation
-		   (identifier)  @anno (#match? @anno "isTest")
-		   ))
-	    name: (identifier) @method
-	    )
-	  ]]
+
+	-- Walk up to the method_declaration
+	while node and node:type() ~= "method_declaration" do
+		node = node:parent()
+	end
+	if not node then
+		vim.notify("Cursor is not inside a method", vim.log.levels.WARN)
+		return
+	end
+
 	local bufnr = vim.api.nvim_get_current_buf()
-	-- print("cur_buf " .. bufnr)
-	local parser = parsers.get_parser()
-	local lang = parser:lang()
-	-- print("lang is " .. lang)
-	local query = vim.treesitter.query.parse(lang, test_class_name)
-	if current_node ~= nil then
-		-- print("current_node not nil")
-		for _, captures, _ in query:iter_matches(current_node, bufnr) do
-			local name = vim.treesitter.get_node_text(captures[2], 0)
-			local cmd = "sf apex run test --tests " .. vim.fn.expand("%:t:r") .. "." .. name .. " -c -w 5"
-			require("toggleterm").exec(cmd)
+	local lang = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype) or vim.bo[bufnr].filetype
+	local query = vim.treesitter.query.parse(lang, [[
+		(method_declaration
+		  (modifiers
+		    (annotation
+		      (identifier) @anno (#match? @anno "isTest")))
+		  name: (identifier) @method)
+	]])
+
+	for id, node_or_nodes in query:iter_captures(node, bufnr) do
+		if query.captures[id] == "method" then
+			local method_node = type(node_or_nodes) == "table" and node_or_nodes[1] or node_or_nodes
+			local name = vim.treesitter.get_node_text(method_node, bufnr)
+			exec("sf apex run test --tests " .. vim.fn.expand("%:t:r") .. "." .. name .. " -c -w 5")
 		end
-		-- print("x " .. x[1])
 	end
-end
-
-function M.get_current_function_name()
-	local parser = parsers.get_parser()
-	local lang = parser:lang()
-
-	print("lang " .. lang)
 end
 
 return M
---vim ts=2

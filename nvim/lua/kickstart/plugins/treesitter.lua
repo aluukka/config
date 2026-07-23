@@ -4,6 +4,10 @@ return {
 		build = ":TSUpdate",
 		main = "nvim-treesitter.configs", -- Sets main module to use for opts
 		-- [[ Configure Treesitter ]] See `:help nvim-treesitter`
+     event = { "BufReadPre", "BufNewFile" },
+    dependencies = {
+      "nvim-treesitter/nvim-treesitter-textobjects",
+    },
 		opts = {
 			ensure_installed = {
 				"apex",
@@ -14,8 +18,10 @@ return {
 				"luadoc",
 				"markdown",
 				"markdown_inline",
+        "typst",
 				"query",
 				"vimdoc",
+        "xml",
 			},
 			-- Autoinstall languages that are not installed
 			auto_install = true,
@@ -26,6 +32,15 @@ return {
 				--  the list of additional_vim_regex_highlighting and disabled languages for indent.
 				-- additional_vim_regex_highlighting = { "ruby" },
 			},
+      incremental_selection = {
+        enable = true,
+        keymaps = {
+          init_selection = "<C-space>",
+          node_incremental = "<C-space>",
+          scope_incremental = false,
+          node_decremental = "<bs>",
+        },
+      },
 		--	indent = { enable = true, disable = { "ruby" } },
 		},
 		-- There are additional nvim-treesitter modules that you can use to interact
