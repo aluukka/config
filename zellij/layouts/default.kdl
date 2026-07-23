@@ -1,0 +1,67 @@
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+                // -- Catppuccin Macchiato palette --
+                color_bg      "#24273a"
+                color_fg      "#cad3f5"
+                color_black   "#1e2030"
+                color_red     "#ed8796"
+                color_green   "#a6da95"
+                color_yellow  "#eed49f"
+                color_blue    "#8aadf4"
+                color_magenta "#c6a0f6"
+                color_cyan    "#8bd5ca"
+                color_white   "#cad3f5"
+                color_orange  "#f5a97f"
+
+                // -- Bar format --
+                format_left   "{mode} {tabs}"
+                format_center ""
+                format_right  "{command_git_branch} {command_weather} | {datetime}"
+                format_space  "#[bg=#24273a] "
+
+                // -- Mode indicator --
+                mode_normal        "#[bg=#a6da95,fg=#1e2030,bold] NORMAL "
+                mode_locked        "#[bg=#8aadf4,fg=#1e2030,bold] LOCKED "
+                mode_pane          "#[bg=#c6a0f6,fg=#1e2030,bold] PANE "
+                mode_tab           "#[bg=#eed49f,fg=#1e2030,bold] TAB "
+                mode_resize        "#[bg=#f5a97f,fg=#1e2030,bold] RESIZE "
+                mode_scroll        "#[bg=#8bd5ca,fg=#1e2030,bold] SCROLL "
+                mode_session       "#[bg=#ed8796,fg=#1e2030,bold] SESSION "
+                mode_move          "#[bg=#f5a97f,fg=#1e2030,bold] MOVE "
+                mode_search        "#[bg=#eed49f,fg=#1e2030,bold] SEARCH "
+                mode_enter_search  "#[bg=#eed49f,fg=#1e2030,bold] SEARCH "
+                mode_rename_tab    "#[bg=#eed49f,fg=#1e2030,bold] RENAME TAB "
+                mode_rename_pane   "#[bg=#eed49f,fg=#1e2030,bold] RENAME PANE "
+
+                // -- Tabs --
+                tab_normal              "#[bg=#363a4f,fg=#cad3f5] {index} {name} "
+                tab_normal_fullscreen   "#[bg=#363a4f,fg=#cad3f5] {index} {name} [] "
+                tab_normal_sync         "#[bg=#363a4f,fg=#cad3f5] {index} {name} <> "
+                tab_active              "#[bg=#8aadf4,fg=#1e2030,bold] {index} {name} "
+                tab_active_fullscreen   "#[bg=#8aadf4,fg=#1e2030,bold] {index} {name} [] "
+                tab_active_sync         "#[bg=#8aadf4,fg=#1e2030,bold] {index} {name} <> "
+                tab_separator           "#[bg=#24273a] "
+
+                // -- Date & time --
+                datetime          "#[fg=#8bd5ca,bg=#24273a]{format}"
+                datetime_format   "%a %d %b %H:%M"
+                datetime_timezone "Europe/Helsinki"
+
+                // -- Weather (updates every 10 min) --
+                command_weather_command    "curl -s 'wttr.in/Helsinki?format=%c+%t'"
+                command_weather_format     "#[fg=#eed49f,bg=#24273a]{stdout}"
+                command_weather_interval   "600"
+                command_weather_rendermode "static"
+
+                // -- Git branch --
+                command_git_branch_command  "git rev-parse --abbrev-ref HEAD 2>/dev/null"
+                command_git_branch_format   "#[fg=#c6a0f6,bg=#24273a] {stdout}"
+                command_git_branch_interval "5"
+                command_git_branch_rendermode "static"
+            }
+        }
+        children
+    }
+}

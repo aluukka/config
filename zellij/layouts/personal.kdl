@@ -1,0 +1,8 @@
+layout {
+    tab name="terminal" focus=true {
+        pane
+    }
+    tab name="nvim" {
+        pane command="nvim"
+    }
+}
